@@ -5,7 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>RT FOOD | Acesso ao Sistema</title>
+    <title>RT FOOD | Sistema de Gestão</title>
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -14,6 +14,17 @@
           rel="stylesheet">
 
     <style>
+        :root {
+            --primary: #F15A24;
+            --primary-hover: #D94B19;
+            --background: #080D1B;
+            --surface: #111827;
+            --surface-light: #192235;
+            --border: #293348;
+            --text: #FFFFFF;
+            --muted: #9BA6B8;
+        }
+
         * {
             margin: 0;
             padding: 0;
@@ -22,13 +33,13 @@
 
         body {
             font-family: 'DM Sans', sans-serif;
-            background: #111111;
             min-height: 100vh;
+            background: var(--background);
             display: flex;
             align-items: center;
             justify-content: center;
             padding: 25px;
-            color: #fff;
+            color: var(--text);
         }
 
         .container {
@@ -37,101 +48,114 @@
             min-height: 620px;
             display: grid;
             grid-template-columns: 1fr 1fr;
-            background: #1b1b1b;
+            background: var(--surface);
+            border: 1px solid var(--border);
             border-radius: 22px;
             overflow: hidden;
-            border: 1px solid #303030;
-            box-shadow: 0 25px 80px rgba(0,0,0,.4);
+            box-shadow: 0 25px 80px rgba(0,0,0,.45);
         }
 
-        /* LADO ESQUERDO */
+        /* IDENTIDADE VISUAL */
 
         .brand-section {
             background:
-                radial-gradient(circle at 80% 20%, #61251b 0%, transparent 40%),
-                linear-gradient(145deg, #27201e, #171717);
+                radial-gradient(
+                    circle at 50% 45%,
+                    #17233B 0%,
+                    #080D1B 70%
+                );
 
             display: flex;
             flex-direction: column;
+            align-items: center;
             justify-content: space-between;
-            padding: 55px 45px;
+            padding: 45px;
+            text-align: center;
             position: relative;
             overflow: hidden;
         }
 
-        .brand-logo {
-            font-size: 32px;
-            font-weight: 800;
-            letter-spacing: -2px;
+        .brand-top {
+            width: 100%;
+            text-align: left;
+            font-size: 13px;
+            font-weight: 700;
+            letter-spacing: 3px;
+            color: var(--primary);
         }
 
-        .brand-logo span {
-            color: #ed5034;
-        }
-
-        .brand-content {
-            position: relative;
+        .brand-main {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 25px;
             z-index: 1;
         }
 
-        .brand-content h1 {
-            font-size: 43px;
-            line-height: 1.15;
-            margin-bottom: 20px;
-            max-width: 400px;
+        .brand-logo {
+            width: 260px;
+            max-width: 100%;
+            height: auto;
+            border-radius: 25%;
+            box-shadow: 0 15px 50px rgba(0,0,0,.3);
         }
 
-        .brand-content h1 span {
-            color: #ed5034;
+        .brand-description h1 {
+            font-size: 29px;
+            line-height: 1.3;
+            margin-bottom: 12px;
         }
 
-        .brand-content p {
-            color: #b7b7b7;
-            font-size: 15px;
+        .brand-description h1 span {
+            color: var(--primary);
+        }
+
+        .brand-description p {
+            color: var(--muted);
+            font-size: 14px;
             line-height: 1.8;
-            max-width: 340px;
-        }
-
-        .pizza-art {
-            position: absolute;
-            right: -35px;
-            bottom: 110px;
-            font-size: 190px;
-            opacity: .16;
-            transform: rotate(-15deg);
-            user-select: none;
+            max-width: 330px;
         }
 
         .brand-footer {
-            color: #777;
-            font-size: 12px;
+            font-size: 11px;
+            color: #657087;
         }
 
-        /* LADO DIREITO */
+        /* LOGIN */
 
         .login-section {
             display: flex;
             flex-direction: column;
             justify-content: center;
-            padding: 55px 55px;
+            padding: 55px;
         }
 
         .login-header {
-            margin-bottom: 35px;
+            margin-bottom: 38px;
+        }
+
+        .login-header .welcome {
+            color: var(--primary);
+            font-size: 12px;
+            font-weight: 700;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            margin-bottom: 13px;
         }
 
         .login-header h2 {
-            font-size: 29px;
+            font-size: 30px;
             margin-bottom: 10px;
         }
 
         .login-header p {
-            color: #929292;
+            color: var(--muted);
             font-size: 14px;
         }
 
         .form-group {
-            margin-bottom: 22px;
+            margin-bottom: 23px;
         }
 
         .form-group label {
@@ -139,7 +163,6 @@
             font-size: 13px;
             font-weight: 600;
             margin-bottom: 10px;
-            color: #dedede;
         }
 
         .input-wrapper {
@@ -148,12 +171,12 @@
 
         .form-control {
             width: 100%;
-            height: 52px;
-            border: 1px solid #393939;
+            height: 53px;
+            background: var(--surface-light);
+            border: 1px solid var(--border);
             border-radius: 9px;
-            background: #242424;
             padding: 0 15px;
-            color: #fff;
+            color: white;
             font-size: 14px;
             outline: none;
             transition: .2s;
@@ -161,73 +184,68 @@
         }
 
         .form-control:focus {
-            border-color: #ed5034;
-            box-shadow: 0 0 0 3px rgba(237,80,52,.12);
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(241,90,36,.12);
         }
 
         .form-control::placeholder {
-            color: #747474;
+            color: #778297;
         }
 
         .password-input {
-            padding-right: 65px;
+            padding-right: 75px;
         }
 
         .toggle-password {
             position: absolute;
-            right: 13px;
+            right: 15px;
             top: 50%;
             transform: translateY(-50%);
-            background: none;
             border: none;
-            color: #999;
-            cursor: pointer;
+            background: none;
+            color: var(--primary);
+            font-weight: 600;
             font-size: 12px;
-            font-family: inherit;
-        }
-
-        .toggle-password:hover {
-            color: #ed5034;
+            cursor: pointer;
         }
 
         .form-options {
             display: flex;
             align-items: center;
-            justify-content: space-between;
             margin-bottom: 28px;
         }
 
         .remember {
             display: flex;
             align-items: center;
-            gap: 8px;
-            color: #aaa;
+            gap: 9px;
             font-size: 12px;
+            color: var(--muted);
             cursor: pointer;
         }
 
         .remember input {
-            accent-color: #ed5034;
+            accent-color: var(--primary);
         }
 
         .btn-login {
             width: 100%;
-            height: 53px;
+            height: 54px;
+            background: var(--primary);
+            color: white;
             border: none;
             border-radius: 9px;
-            background: #ed5034;
-            color: white;
+            font-family: inherit;
             font-size: 15px;
             font-weight: 700;
             cursor: pointer;
-            transition: .2s;
-            font-family: inherit;
+            transition: .25s;
         }
 
         .btn-login:hover {
-            background: #d83e25;
+            background: var(--primary-hover);
             transform: translateY(-2px);
-            box-shadow: 0 8px 20px rgba(237,80,52,.2);
+            box-shadow: 0 8px 25px rgba(241,90,36,.2);
         }
 
         .btn-login:disabled {
@@ -236,37 +254,38 @@
             transform: none;
         }
 
+        .alert-error {
+            padding: 13px;
+            margin-bottom: 22px;
+            background: rgba(241,90,36,.10);
+            border: 1px solid rgba(241,90,36,.35);
+            color: #FF9A76;
+            border-radius: 9px;
+            font-size: 13px;
+        }
+
         .error-message {
-            color: #ff7465;
+            color: #FF8B76;
             font-size: 12px;
             margin-top: 7px;
         }
 
-        .alert-error {
-            background: rgba(237,80,52,.1);
-            border: 1px solid rgba(237,80,52,.3);
-            padding: 12px;
-            border-radius: 8px;
-            color: #ff897b;
-            font-size: 13px;
-            margin-bottom: 20px;
-        }
-
         .login-footer {
             text-align: center;
-            margin-top: 35px;
-            color: #777;
-            font-size: 12px;
+            color: #657087;
+            font-size: 11px;
+            margin-top: 38px;
         }
 
         .login-footer span {
-            color: #ed5034;
+            color: var(--primary);
             font-weight: 700;
         }
 
         /* RESPONSIVIDADE */
 
         @media (max-width: 768px) {
+
             body {
                 padding: 15px;
             }
@@ -274,30 +293,27 @@
             .container {
                 grid-template-columns: 1fr;
                 max-width: 450px;
-                min-height: auto;
             }
 
             .brand-section {
-                min-height: 200px;
-                padding: 28px;
+                padding: 25px;
+                gap: 25px;
             }
 
-            .brand-content {
-                margin-top: 35px;
+            .brand-top {
+                text-align: center;
             }
 
-            .brand-content h1 {
-                font-size: 27px;
+            .brand-logo {
+                width: 165px;
             }
 
-            .brand-content p {
+            .brand-description h1 {
+                font-size: 23px;
+            }
+
+            .brand-description p {
                 font-size: 12px;
-            }
-
-            .pizza-art {
-                font-size: 100px;
-                bottom: 20px;
-                right: 0;
             }
 
             .brand-footer {
@@ -319,51 +335,62 @@
 
 <div class="container">
 
-    <!-- IDENTIDADE VISUAL -->
+    <!-- IDENTIDADE RT FOOD -->
 
     <section class="brand-section">
 
-        <div class="brand-logo">
-            RT <span>FOOD.</span>
+        <div class="brand-top">
+            SISTEMA DE GESTÃO
         </div>
 
-        <div class="brand-content">
+        <div class="brand-main">
 
-            <h1>
-                Sua operação mais
-                <span>simples.</span>
-            </h1>
+            <img
+                src="{{ asset('images/rt-food-logo.webp') }}"
+                alt="Logo RT FOOD"
+                class="brand-logo"
+            >
 
-            <p>
-                Gerencie seus pedidos, acompanhe suas vendas
-                e organize sua pizzaria em um só lugar.
-            </p>
+            <div class="brand-description">
+
+                <h1>
+                    Gestão inteligente para
+                    <span>sua operação.</span>
+                </h1>
+
+                <p>
+                    Organize seus pedidos, acompanhe suas vendas
+                    e gerencie sua pizzaria em um só lugar.
+                </p>
+
+            </div>
 
         </div>
-
-        <div class="pizza-art">🍕</div>
 
         <div class="brand-footer">
-            RT FOOD © 2026 - Todos os direitos reservados.
+            RT FOOD © {{ date('Y') }} - Todos os direitos reservados.
         </div>
 
     </section>
 
 
-    <!-- FORMULÁRIO DE LOGIN -->
+    <!-- AUTENTICAÇÃO -->
 
     <section class="login-section">
 
         <div class="login-header">
 
-            <h2>Bem-vindo de volta!</h2>
+            <div class="welcome">
+                Bem-vindo ao RT FOOD
+            </div>
+
+            <h2>Acesse sua conta</h2>
 
             <p>
-                Entre com suas credenciais para acessar o sistema.
+                Informe suas credenciais para continuar.
             </p>
 
         </div>
-
 
         @if ($errors->any())
             <div class="alert-error">
@@ -371,10 +398,11 @@
             </div>
         @endif
 
-
-        <form action="{{ route('login.authenticate') }}"
-              method="POST"
-              id="loginForm">
+        <form
+            action="{{ route('login.authenticate') }}"
+            method="POST"
+            id="loginForm"
+        >
 
             @csrf
 
@@ -384,8 +412,8 @@
 
                 <input
                     type="email"
-                    id="email"
                     name="email"
+                    id="email"
                     class="form-control"
                     placeholder="seuemail@exemplo.com"
                     value="{{ old('email') }}"
@@ -400,7 +428,6 @@
 
             </div>
 
-
             <div class="form-group">
 
                 <label for="password">Senha</label>
@@ -409,8 +436,8 @@
 
                     <input
                         type="password"
-                        id="password"
                         name="password"
+                        id="password"
                         class="form-control password-input"
                         placeholder="Digite sua senha"
                         autocomplete="current-password"
@@ -433,7 +460,6 @@
 
             </div>
 
-
             <div class="form-options">
 
                 <label class="remember">
@@ -450,13 +476,15 @@
 
             </div>
 
-
-            <button type="submit" class="btn-login" id="btnLogin">
+            <button
+                type="submit"
+                class="btn-login"
+                id="btnLogin"
+            >
                 Entrar no sistema
             </button>
 
         </form>
-
 
         <div class="login-footer">
             Desenvolvido com dedicação por
@@ -467,12 +495,12 @@
 
 </div>
 
-
 <script>
 
-    // Mostrar e ocultar senha
+    // Exibir ou ocultar senha
 
     const password = document.getElementById('password');
+
     const togglePassword = document.getElementById('togglePassword');
 
     togglePassword.addEventListener('click', function () {
@@ -481,14 +509,17 @@
 
         password.type = isPassword ? 'text' : 'password';
 
-        togglePassword.textContent = isPassword ? 'Ocultar' : 'Mostrar';
+        togglePassword.textContent = isPassword
+            ? 'Ocultar'
+            : 'Mostrar';
 
     });
 
 
-    // Validação e feedback do formulário
+    // Feedback durante autenticação
 
     const loginForm = document.getElementById('loginForm');
+
     const btnLogin = document.getElementById('btnLogin');
 
     loginForm.addEventListener('submit', function (event) {
@@ -498,6 +529,7 @@
         }
 
         btnLogin.disabled = true;
+
         btnLogin.textContent = 'Autenticando...';
 
     });
