@@ -3,6 +3,7 @@
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\OrderController;
 use App\Http\Controllers\OrderMonitorController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\StaffController;
@@ -46,8 +47,24 @@ Route::middleware('auth')->group(function () {
     Route::get('/dashboard', [DashboardController::class, 'index'])
         ->name('dashboard');
 
+    // Pedidos
+    Route::get('/pedidos', [OrderController::class, 'index'])
+        ->name('pedidos.index');
+
+    Route::get('/pedidos/novo', [OrderController::class, 'create'])
+        ->name('pedidos.create');
+
+    Route::post('/pedidos', [OrderController::class, 'store'])
+        ->name('pedidos.store');
+
     Route::get('/pedidos/monitor', [OrderMonitorController::class, 'index'])
         ->name('pedidos.monitor');
+
+    Route::patch('/pedidos/{pedido}/avancar', [OrderController::class, 'advance'])
+        ->name('pedidos.avancar');
+
+    Route::patch('/pedidos/{pedido}/cancelar', [OrderController::class, 'cancel'])
+        ->name('pedidos.cancelar');
 
     // Cardápio
     Route::resource('cardapio', ProductController::class)
@@ -81,8 +98,6 @@ Route::middleware('auth')->group(function () {
     | Formato: [url, nome da rota, título, subtítulo, ícone]
     */
     $modulos = [
-        ['/pedidos',       'pedidos.index',       'Pedidos',       'Lista e histórico de pedidos',        'shopping-cart'],
-        ['/pedidos/novo',  'pedidos.create',      'Novo Pedido',   'Registrar um novo pedido',            'plus'],
         ['/mesas',         'mesas.index',         'Mesas & Salão', 'Ocupação das mesas e comandas',       'armchair'],
         ['/clientes',      'clientes.index',      'Clientes',      'Cadastro e histórico de clientes',    'users'],
         ['/estoque',       'estoque.index',       'Estoque',       'Insumos e movimentações',             'archive'],

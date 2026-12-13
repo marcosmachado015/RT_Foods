@@ -2,14 +2,19 @@
 
 namespace App\Http\Controllers;
 
-use App\Support\DemoData;
+use App\Models\Order;
 
 class OrderMonitorController extends Controller
 {
     public function index()
     {
-        // TEMPORÁRIO: dados de exemplo até criarmos as tabelas de pedidos
-        $orders = collect(DemoData::orders());
+        // Pedidos em andamento (de hoje e de ontem, para pegar quem virou a meia-noite)
+        $orders = Order::query()
+            ->with('items')
+            ->open()
+            ->where('created_at', '>=', today()->subDay())
+            ->orderBy('id')
+            ->get();
 
         $columns = [
             [
@@ -43,10 +48,7 @@ class OrderMonitorController extends Controller
         ];
 
         foreach ($columns as &$column) {
-            $column['orders'] = $orders
-                ->where('status', $column['status'])
-                ->sortByDesc('time')
-                ->values();
+            $column['orders'] = $orders->where('status', $column['status'])->values();
         }
 
         return view('pedidos.monitor', compact('columns'));

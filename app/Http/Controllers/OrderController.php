@@ -1,0 +1,268 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Http\Controllers\Concerns\ValidatesInPortuguese;
+use App\Models\Order;
+use App\Models\Product;
+use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
+
+class OrderController extends Controller
+{
+    use ValidatesInPortuguese;
+
+    /*
+    |--------------------------------------------------------------------------
+    | Lista de pedidos
+    |--------------------------------------------------------------------------
+    */
+
+    public function index(Request $request)
+    {
+        try {
+            $date = Carbon::parse((string) $request->query('data', now()->toDateString()));
+        } catch (\Throwable) {
+            $date = now();
+        }
+
+        $search = trim((string) $request->query('busca'));
+        $status = $request->query('status');
+
+        $orders = Order::query()
+            ->with('items')
+            ->whereDate('created_at', $date)
+            ->when($status === 'abertos', fn ($q) => $q->open())
+            ->when($status && $status !== 'abertos', fn ($q) => $q->where('status', $status))
+            ->when($search, function ($query) use ($search) {
+                $query->where(function ($q) use ($search) {
+                    $q->where('customer_name', 'like', "%{$search}%")
+                      ->orWhere('customer_phone', 'like', "%{$search}%");
+
+                    if (ctype_digit(ltrim($search, '#'))) {
+                        $q->orWhere('id', (int) ltrim($search, '#'));
+                    }
+                });
+            })
+            ->orderByDesc('id')
+            ->paginate(20)
+            ->withQueryString();
+
+        // Resumo do dia (sem cancelados)
+        $day = Order::whereDate('created_at', $date)->where('status', '!=', 'cancelado');
+        $count = (clone $day)->count();
+        $revenue = (float) (clone $day)->sum('total');
+
+        return view('pedidos.index', [
+            'orders'   => $orders,
+            'statuses' => Order::STATUS,
+            'filters'  => ['date' => $date, 'search' => $search, 'status' => $status],
+            'summary'  => [
+                'count'   => $count,
+                'revenue' => $revenue,
+                'ticket'  => $count ? $revenue / $count : 0,
+                'open'    => Order::whereDate('created_at', $date)->open()->count(),
+            ],
+        ]);
+    }
+
+    /*
+    |--------------------------------------------------------------------------
+    | Novo pedido
+    |--------------------------------------------------------------------------
+    */
+
+    public function create()
+    {
+        $products = Product::where('active', true)
+            ->orderBy('name')
+            ->get(['id', 'category', 'name', 'price', 'ingredients'])
+            ->map(fn ($p) => [
+                'id'          => $p->id,
+                'category'    => $p->category,
+                'name'        => $p->name,
+                'price'       => (float) $p->price,
+                'ingredients' => $p->ingredients ?? [],
+            ]);
+
+        // Clientes de pedidos anteriores, para completar nome / telefone / endereço automaticamente
+        $customers = Order::query()
+            ->select(['customer_name', 'customer_phone', 'address'])
+            ->latest('id')
+            ->limit(500)
+            ->get()
+            ->unique(fn ($o) => mb_strtolower($o->customer_name))
+            ->take(200)
+            ->map(fn ($o) => [
+                'name'    => $o->customer_name,
+                'phone'   => $o->customer_phone,
+                'address' => $o->address,
+            ])
+            ->values();
+
+        return view('pedidos.create', [
+            'products'    => $products,
+            'customers'   => $customers,
+            'borders'     => config('rtfood.bordas', []),
+            'deliveryFee' => (float) config('rtfood.taxa_entrega', 0),
+            'types'       => Order::TYPES,
+            'payments'    => Order::PAYMENTS,
+        ]);
+    }
+
+    public function store(Request $request)
+    {
+        // O carrinho chega como JSON (montado na tela)
+        $cart = json_decode((string) $request->input('items', '[]'), true);
+        $request->merge(['cart' => is_array($cart) ? array_values($cart) : []]);
+
+        $data = $request->validate([
+            'customer_name'            => ['required', 'string', 'max:100'],
+            'customer_phone'           => ['nullable', 'string', 'max:20'],
+            'type'                     => ['required', Rule::in(array_keys(Order::TYPES))],
+            'address'                  => ['nullable', 'required_if:type,delivery', 'string', 'max:255'],
+            'table_number'             => ['nullable', 'string', 'max:10'],
+            'payment_method'           => ['required', Rule::in(array_keys(Order::PAYMENTS))],
+            'change_for'               => ['nullable', 'numeric', 'min:0', 'max:99999'],
+            'delivery_fee'             => ['nullable', 'numeric', 'min:0', 'max:9999'],
+            'discount'                 => ['nullable', 'numeric', 'min:0', 'max:99999'],
+            'notes'                    => ['nullable', 'string', 'max:500'],
+
+            'cart'                     => ['required', 'array', 'min:1', 'max:60'],
+            'cart.*.product_id'        => ['required', 'integer', Rule::exists('products', 'id')],
+            'cart.*.second_product_id' => ['nullable', 'integer', Rule::exists('products', 'id')],
+            'cart.*.border'            => ['nullable', 'string', 'max:60'],
+            'cart.*.border_price'      => ['nullable', 'numeric', 'min:0', 'max:9999'],
+            'cart.*.price'             => ['required', 'numeric', 'min:0', 'max:99999'],
+            'cart.*.quantity'          => ['required', 'integer', 'min:1', 'max:99'],
+            'cart.*.notes'             => ['nullable', 'string', 'max:255'],
+        ], $this->messages() + [
+            'cart.required'        => 'Adicione pelo menos um item ao pedido.',
+            'cart.min'             => 'Adicione pelo menos um item ao pedido.',
+            'address.required_if'  => 'Informe o endereço de entrega.',
+            'cart.*.product_id.exists' => 'Um dos itens não existe mais no cardápio.',
+        ], array_merge($this->attributes(), [
+            'customer_name'  => 'o nome do cliente',
+            'customer_phone' => 'o telefone',
+            'table_number'   => 'a mesa',
+            'payment_method' => 'a forma de pagamento',
+            'change_for'     => 'o troco',
+            'delivery_fee'   => 'a taxa de entrega',
+            'discount'       => 'o desconto',
+        ]));
+
+        $products = Product::whereIn('id', collect($data['cart'])
+            ->flatMap(fn ($i) => [$i['product_id'], $i['second_product_id'] ?? null])
+            ->filter()->unique())
+            ->get()
+            ->keyBy('id');
+
+        $items = [];
+
+        foreach ($data['cart'] as $line) {
+            $first  = $products[$line['product_id']];
+            $second = ! empty($line['second_product_id']) && $line['second_product_id'] != $first->id
+                ? $products[$line['second_product_id']]
+                : null;
+
+            $isPizza = $first->category === 'pizza';
+
+            if ($isPizza) {
+                $description = $second
+                    ? "Pizza ½ {$first->name} + ½ {$second->name}"
+                    : "Pizza {$first->name}";
+            } else {
+                $description = $first->name;
+                $second = null;
+            }
+
+            // Regra: pizza meio a meio cobra o valor do sabor mais caro
+            $basePrice = max((float) $first->price, (float) ($second?->price ?? 0));
+
+            $border      = $isPizza ? trim((string) ($line['border'] ?? '')) : '';
+            $borderPrice = $border !== '' ? (float) ($line['border_price'] ?? 0) : 0;
+            $unitPrice   = (float) $line['price'];   // pode ter sido editado pelo atendente
+            $quantity    = (int) $line['quantity'];
+
+            $items[] = [
+                'product_id'        => $first->id,
+                'second_product_id' => $second?->id,
+                'category'          => $first->category,
+                'description'       => $description,
+                'border'            => $border !== '' ? $border : null,
+                'border_price'      => $borderPrice,
+                'base_price'        => $basePrice,
+                'unit_price'        => $unitPrice,
+                'quantity'          => $quantity,
+                'notes'             => $line['notes'] ?? null,
+                'total'             => round(($unitPrice + $borderPrice) * $quantity, 2),
+            ];
+        }
+
+        $subtotal    = round(array_sum(array_column($items, 'total')), 2);
+        $deliveryFee = $data['type'] === 'delivery' ? (float) ($data['delivery_fee'] ?? 0) : 0;
+        $discount    = (float) ($data['discount'] ?? 0);
+
+        $order = DB::transaction(function () use ($data, $items, $subtotal, $deliveryFee, $discount, $request) {
+            $order = Order::create([
+                'user_id'           => $request->user()->id,
+                'customer_name'     => trim($data['customer_name']),
+                'customer_phone'    => $data['customer_phone'] ?? null,
+                'type'              => $data['type'],
+                'address'           => $data['type'] === 'delivery' ? $data['address'] : null,
+                'table_number'      => $data['type'] === 'salao' ? ($data['table_number'] ?? null) : null,
+                'status'            => 'recebido',
+                'status_changed_at' => now(),
+                'payment_method'    => $data['payment_method'],
+                'change_for'        => $data['payment_method'] === 'dinheiro' ? ($data['change_for'] ?? null) : null,
+                'subtotal'          => $subtotal,
+                'delivery_fee'      => $deliveryFee,
+                'discount'          => $discount,
+                'total'             => max(0, round($subtotal + $deliveryFee - $discount, 2)),
+                'notes'             => $data['notes'] ?? null,
+            ]);
+
+            $order->items()->createMany($items);
+
+            return $order;
+        });
+
+        $total = 'R$ ' . number_format((float) $order->total, 2, ',', '.');
+
+        return redirect()
+            ->route('pedidos.create')
+            ->with('success', "Pedido #{$order->id} de {$order->customer_name} registrado • {$total}");
+    }
+
+    /*
+    |--------------------------------------------------------------------------
+    | Andamento do pedido
+    |--------------------------------------------------------------------------
+    */
+
+    public function advance(Order $pedido)
+    {
+        $next = $pedido->nextStatus();
+
+        if (! $next) {
+            return back()->with('error', "O pedido #{$pedido->id} já está finalizado.");
+        }
+
+        $pedido->update(['status' => $next, 'status_changed_at' => now()]);
+
+        return back()->with('success', "Pedido #{$pedido->id}: " . Order::STATUS[$next] . '.');
+    }
+
+    public function cancel(Order $pedido)
+    {
+        if (in_array($pedido->status, ['concluido', 'cancelado'], true)) {
+            return back()->with('error', "O pedido #{$pedido->id} não pode mais ser cancelado.");
+        }
+
+        $pedido->update(['status' => 'cancelado', 'status_changed_at' => now()]);
+
+        return back()->with('success', "Pedido #{$pedido->id} cancelado.");
+    }
+}

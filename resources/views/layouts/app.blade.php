@@ -44,8 +44,8 @@
         ['relatorios.index',   'Relatórios',         'chart-column',       'relatorios.*'],
     ];
 
-    // TEMPORÁRIO: contador de pedidos em aberto (virá do banco quando criarmos a tabela de pedidos)
-    $openOrders = \App\Support\DemoData::openOrdersCount();
+    // Pedidos de hoje ainda em andamento (badge do menu "Pedidos")
+    $openOrders = \App\Models\Order::open()->whereDate('created_at', today())->count();
 @endphp
 
 <div class="app">
