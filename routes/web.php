@@ -1,14 +1,10 @@
-<<<<<<< HEAD
-=======
-
->>>>>>> 422fce88ea00cdfd999d2f3a84c643a78f6593eb
 <?php
 
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AuthController;
-<<<<<<< HEAD
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\OrderMonitorController;
+use App\Http\Controllers\ProductController;
 use App\Http\Controllers\StaffController;
 use App\Http\Controllers\StaffPaymentController;
 use App\Http\Controllers\StaffWorkDayController;
@@ -23,15 +19,10 @@ use App\Http\Controllers\SupplierController;
 Route::middleware('guest')->group(function () {
 
     // Login
-=======
-
-Route::middleware('guest')->group(function () {
->>>>>>> 422fce88ea00cdfd999d2f3a84c643a78f6593eb
     Route::get('/', [AuthController::class, 'showLogin'])
         ->name('login');
 
     Route::post('/login', [AuthController::class, 'login'])
-<<<<<<< HEAD
         ->middleware('throttle:5,1') // máx. 5 tentativas por minuto
         ->name('login.authenticate');
 
@@ -57,6 +48,11 @@ Route::middleware('auth')->group(function () {
 
     Route::get('/pedidos/monitor', [OrderMonitorController::class, 'index'])
         ->name('pedidos.monitor');
+
+    // Cardápio
+    Route::resource('cardapio', ProductController::class)
+        ->parameters(['cardapio' => 'item'])
+        ->except('show');
 
     // Fornecedores
     Route::resource('fornecedores', SupplierController::class)
@@ -88,7 +84,6 @@ Route::middleware('auth')->group(function () {
         ['/pedidos',       'pedidos.index',       'Pedidos',       'Lista e histórico de pedidos',        'shopping-cart'],
         ['/pedidos/novo',  'pedidos.create',      'Novo Pedido',   'Registrar um novo pedido',            'plus'],
         ['/mesas',         'mesas.index',         'Mesas & Salão', 'Ocupação das mesas e comandas',       'armchair'],
-        ['/cardapio',      'cardapio.index',      'Cardápio',      'Produtos, sabores, tamanhos e preços','book-open'],
         ['/clientes',      'clientes.index',      'Clientes',      'Cadastro e histórico de clientes',    'users'],
         ['/estoque',       'estoque.index',       'Estoque',       'Insumos e movimentações',             'archive'],
         ['/financeiro',    'financeiro.index',    'Financeiro',    'Caixa, entradas e saídas',            'circle-dollar-sign'],
@@ -100,15 +95,6 @@ Route::middleware('auth')->group(function () {
         Route::view($url, 'em-construcao', compact('title', 'subtitle', 'icon'))
             ->name($name);
     }
-=======
-        ->name('login.authenticate');
-});
-
-Route::middleware('auth')->group(function () {
-    Route::get('/dashboard', function () {
-        return 'Bem-vindo ao painel RT FOOD!';
-    })->name('dashboard');
->>>>>>> 422fce88ea00cdfd999d2f3a84c643a78f6593eb
 
     Route::post('/logout', [AuthController::class, 'logout'])
         ->name('logout');

@@ -2,24 +2,18 @@
 
 namespace App\Http\Controllers;
 
-<<<<<<< HEAD
 use App\Models\User;
-=======
->>>>>>> 422fce88ea00cdfd999d2f3a84c643a78f6593eb
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
 class AuthController extends Controller
 {
-<<<<<<< HEAD
     /*
     |--------------------------------------------------------------------------
     | Login
     |--------------------------------------------------------------------------
     */
 
-=======
->>>>>>> 422fce88ea00cdfd999d2f3a84c643a78f6593eb
     public function showLogin()
     {
         return view('auth.login');
@@ -51,7 +45,6 @@ class AuthController extends Controller
             ->onlyInput('email');
     }
 
-<<<<<<< HEAD
     /*
     |--------------------------------------------------------------------------
     | Cadastro de usuário
@@ -114,8 +107,6 @@ class AuthController extends Controller
     |--------------------------------------------------------------------------
     */
 
-=======
->>>>>>> 422fce88ea00cdfd999d2f3a84c643a78f6593eb
     public function logout(Request $request)
     {
         Auth::logout();
@@ -126,7 +117,3 @@ class AuthController extends Controller
         return redirect()->route('login');
     }
 }
-<<<<<<< HEAD
-=======
-
->>>>>>> 422fce88ea00cdfd999d2f3a84c643a78f6593eb
