@@ -4,7 +4,7 @@
 @section('subtitle', 'Visão em tempo real da sua operação • Pizzaria')
 
 @php
-    $brl = fn ($value) => 'R$ ' . number_format($value, 2, ',', '.');
+    $brl = fn ($value) => 'R$ ' . number_format((float) $value, 2, ',', '.');
     $pct = fn ($value) => ($value >= 0 ? '+' : '') . number_format($value, 1, ',', '.') . '%';
 
     $statusClass = [
@@ -13,10 +13,11 @@
         'entrega'   => 'status-entrega',
         'retirada'  => 'status-retirada',
         'concluido' => 'status-concluido',
+        'cancelado' => 'badge-off',
     ];
 
     $totalStatus = array_sum(array_column($statusChart, 'value'));
-    $prepDiff = $stats['prep_goal'] - $stats['prep_time'];
+    $prepDiff = $stats['prep_time'] !== null ? $stats['prep_goal'] - $stats['prep_time'] : null;
 @endphp
 
 @section('content')
@@ -32,11 +33,16 @@
             </div>
             <div class="stat-value">
                 <strong>{{ $brl($stats['revenue']) }}</strong>
-                <span class="pill {{ $stats['revenue_change'] >= 0 ? 'pill-success' : 'pill-danger' }}">
-                    {{ $pct($stats['revenue_change']) }}
-                </span>
+                @if ($stats['revenue_change'] !== null)
+                    <span class="pill {{ $stats['revenue_change'] >= 0 ? 'pill-success' : 'pill-danger' }}">
+                        {{ $pct($stats['revenue_change']) }}
+                    </span>
+                @endif
             </div>
-            <div class="stat-foot">vs. ontem</div>
+            <div class="stat-foot">
+                {{ $stats['orders_today'] }} pedido(s) •
+                {{ $stats['revenue_change'] !== null ? 'vs. ontem até este horário' : 'sem vendas ontem para comparar' }}
+            </div>
         </div>
 
         <div class="card stat-card">
@@ -59,11 +65,13 @@
             </div>
             <div class="stat-value">
                 <strong>{{ $brl($stats['average_ticket']) }}</strong>
-                <span class="pill {{ $stats['ticket_change'] >= 0 ? 'pill-success' : 'pill-danger' }}">
-                    {{ $pct($stats['ticket_change']) }}
-                </span>
+                @if ($stats['ticket_change'] !== null)
+                    <span class="pill {{ $stats['ticket_change'] >= 0 ? 'pill-success' : 'pill-danger' }}">
+                        {{ $pct($stats['ticket_change']) }}
+                    </span>
+                @endif
             </div>
-            <div class="stat-foot">vs. ontem</div>
+            <div class="stat-foot">{{ $stats['ticket_change'] !== null ? 'vs. ontem' : 'valor médio por pedido' }}</div>
         </div>
 
         <div class="card stat-card">
@@ -72,10 +80,12 @@
                 Tempo Médio Preparo
             </div>
             <div class="stat-value">
-                <strong>{{ $stats['prep_time'] }} min</strong>
+                <strong>{{ $stats['prep_time'] !== null ? $stats['prep_time'] . ' min' : '—' }}</strong>
             </div>
             <div>
-                @if ($prepDiff >= 0)
+                @if ($prepDiff === null)
+                    <span class="stat-foot">Meta {{ $stats['prep_goal'] }} min • aparece quando os pedidos saírem da cozinha</span>
+                @elseif ($prepDiff >= 0)
                     <span class="pill pill-success">Dentro da meta (-{{ $prepDiff }} min)</span>
                 @else
                     <span class="pill pill-danger">Acima da meta (+{{ abs($prepDiff) }} min)</span>
@@ -155,21 +165,24 @@
                     <tbody>
                         @forelse ($latestOrders as $order)
                             <tr>
-                                <td class="order-id">#{{ $order['id'] }}</td>
-                                <td>{{ $order['customer'] }}</td>
-                                <td>{{ $order['items'] }}</td>
+                                <td class="order-id">#{{ $order->id }}</td>
+                                <td>{{ $order->customer_name }}</td>
+                                <td title="{{ $order->items->pluck('summary')->implode(' | ') }}">
+                                    {{ \Illuminate\Support\Str::limit($order->items->pluck('summary')->implode(' + '), 28) }}
+                                </td>
                                 <td>
-                                    <span class="status {{ $statusClass[$order['status']] }}">
-                                        {{ $statusLabels[$order['status']] }}
+                                    <span class="status {{ $statusClass[$order->status] ?? '' }}">
+                                        {{ $statusLabels[$order->status] ?? $order->status }}
                                     </span>
                                 </td>
-                                <td>{{ $brl($order['total']) }}</td>
-                                <td>{{ $order['type'] }}</td>
+                                <td>{{ $brl($order->total) }}</td>
+                                <td>{{ $order->type_label }}</td>
                             </tr>
                         @empty
                             <tr>
                                 <td colspan="6" style="text-align:center; color: var(--muted);">
-                                    Nenhum pedido registrado hoje.
+                                    Nenhum pedido registrado ainda.
+                                    <a href="{{ route('pedidos.create') }}" style="color: var(--primary); font-weight: 600;">Registrar o primeiro</a>
                                 </td>
                             </tr>
                         @endforelse
@@ -179,7 +192,11 @@
         </div>
 
         <div class="card">
-            <h2 class="card-title">Pizzas Mais Vendidas</h2>
+            <h2 class="card-title">Pizzas Mais Vendidas <small style="color: var(--muted); font-weight: 500; font-size: 12px;">hoje</small></h2>
+
+            @if (empty($topPizzas))
+                <div class="empty-mini">Nenhuma pizza vendida hoje ainda.</div>
+            @endif
 
             <ol class="ranking">
                 @foreach ($topPizzas as $index => $pizza)
@@ -187,7 +204,7 @@
                         <div class="ranking-row">
                             <span class="pos">{{ $index + 1 }}.</span>
                             <span class="name">{{ $pizza['name'] }}</span>
-                            <span class="qty">{{ $pizza['orders'] }} ped.</span>
+                            <span class="qty">{{ number_format($pizza['orders'], $pizza['orders'] == floor($pizza['orders']) ? 0 : 1, ',', '.') }} un.</span>
                             <span class="pct">{{ $pizza['percent'] }}%</span>
                         </div>
                         <div class="bar"><span style="width: {{ $pizza['percent'] }}%"></span></div>
@@ -210,7 +227,7 @@
         Chart.defaults.font.family = "'DM Sans', sans-serif";
         Chart.defaults.color = '#8D98AC';
 
-        const brl = value => value.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+        const brl = value => (value ?? 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
 
         // ---------- Desempenho de vendas ----------
         const salesCtx = document.getElementById('salesChart').getContext('2d');

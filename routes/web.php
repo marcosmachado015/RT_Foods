@@ -2,12 +2,14 @@
 
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AuthController;
+use App\Http\Controllers\CustomerController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\FinanceController;
 use App\Http\Controllers\OrderController;
 use App\Http\Controllers\OrderMonitorController;
 use App\Http\Controllers\ProductController;
 use App\Http\Controllers\ReportController;
+use App\Http\Controllers\SalonTableController;
 use App\Http\Controllers\StaffController;
 use App\Http\Controllers\StaffPaymentController;
 use App\Http\Controllers\StaffWorkDayController;
@@ -69,6 +71,17 @@ Route::middleware('auth')->group(function () {
     Route::patch('/pedidos/{pedido}/cancelar', [OrderController::class, 'cancel'])
         ->name('pedidos.cancelar');
 
+    // Clientes
+    Route::resource('clientes', CustomerController::class)
+        ->parameters(['clientes' => 'cliente']);
+
+    // Mesas & Salão
+    Route::get('/mesas', [SalonTableController::class, 'index'])->name('mesas.index');
+    Route::post('/mesas', [SalonTableController::class, 'store'])->name('mesas.store');
+    Route::put('/mesas/{mesa}', [SalonTableController::class, 'update'])->name('mesas.update');
+    Route::delete('/mesas/{mesa}', [SalonTableController::class, 'destroy'])->name('mesas.destroy');
+    Route::post('/mesas/{mesa}/fechar', [SalonTableController::class, 'close'])->name('mesas.fechar');
+
     // Cardápio
     Route::resource('cardapio', ProductController::class)
         ->parameters(['cardapio' => 'item'])
@@ -119,8 +132,6 @@ Route::middleware('auth')->group(function () {
     | Formato: [url, nome da rota, título, subtítulo, ícone]
     */
     $modulos = [
-        ['/mesas',         'mesas.index',         'Mesas & Salão', 'Ocupação das mesas e comandas',       'armchair'],
-        ['/clientes',      'clientes.index',      'Clientes',      'Cadastro e histórico de clientes',    'users'],
         ['/configuracoes', 'configuracoes.index', 'Configurações', 'Usuários, loja e preferências',       'settings'],
     ];
 

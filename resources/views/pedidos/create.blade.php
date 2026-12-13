@@ -48,7 +48,7 @@
                             <label class="field-label" for="customer_name">Nome do cliente <span class="req">*</span></label>
                             <input type="text" id="customer_name" name="customer_name" list="customersList"
                                    class="input @error('customer_name') is-invalid @enderror"
-                                   value="{{ old('customer_name') }}" maxlength="100" required autofocus
+                                   value="{{ old('customer_name', $prefill['name'] ?? '') }}" maxlength="100" required autofocus
                                    placeholder="Digite o nome (clientes anteriores aparecem na lista)">
                             <datalist id="customersList">
                                 @foreach ($customers as $customer)
@@ -60,7 +60,7 @@
                         <div class="col-3">
                             <label class="field-label" for="customer_phone">Telefone</label>
                             <input type="text" id="customer_phone" name="customer_phone" class="input"
-                                   value="{{ old('customer_phone') }}" maxlength="20" data-mask="phone"
+                                   value="{{ old('customer_phone', $prefill['phone'] ?? '') }}" maxlength="20" data-mask="phone"
                                    placeholder="(00) 00000-0000">
                         </div>
 
@@ -69,7 +69,7 @@
                             <div class="seg" id="typeSeg">
                                 @foreach ($types as $key => $label)
                                     <input type="radio" name="type" id="type_{{ $key }}" value="{{ $key }}"
-                                           @checked(old('type', 'delivery') === $key)>
+                                           @checked(old('type', $prefill['type'] ?? 'delivery') === $key)>
                                     <label for="type_{{ $key }}">{{ $label }}</label>
                                 @endforeach
                             </div>
@@ -79,13 +79,18 @@
                             <label class="field-label" for="address">Endereço de entrega <span class="req">*</span></label>
                             <input type="text" id="address" name="address" maxlength="255"
                                    class="input @error('address') is-invalid @enderror"
-                                   value="{{ old('address') }}" placeholder="Rua, número, bairro e referência">
+                                   value="{{ old('address', $prefill['address'] ?? '') }}" placeholder="Rua, número, bairro e referência">
                         </div>
 
                         <div class="col-3" id="tableRow" hidden>
                             <label class="field-label" for="table_number">Mesa</label>
-                            <input type="text" id="table_number" name="table_number" maxlength="10"
-                                   class="input" value="{{ old('table_number') }}" placeholder="Nº da mesa">
+                            <input type="text" id="table_number" name="table_number" maxlength="10" list="tablesList"
+                                   class="input" value="{{ old('table_number', $prefill['table'] ?? '') }}" placeholder="Nº da mesa">
+                            <datalist id="tablesList">
+                                @foreach ($tables as $number)
+                                    <option value="{{ $number }}">
+                                @endforeach
+                            </datalist>
                         </div>
                     </div>
                 </div>

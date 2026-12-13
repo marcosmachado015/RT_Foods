@@ -23,4 +23,11 @@ return [
     // Taxa de entrega sugerida para pedidos delivery (editável no pedido).
     'taxa_entrega' => 5.00,
 
+    // Meta de tempo de preparo (minutos), usada no Dashboard.
+    'meta_preparo_minutos' => 30,
+
+    // Faixa de horário mostrada no gráfico do Dashboard [hora inicial, hora final].
+    // Se houver pedidos fora da faixa, o gráfico se ajusta sozinho.
+    'horario_grafico' => [17, 23],
+
 ];

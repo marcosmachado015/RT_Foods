@@ -3260,3 +3260,311 @@ a.mini-stat:hover {
         grid-template-columns: 1fr;
     }
 }
+
+/* =========================================================
+   CLIENTES
+   ========================================================= */
+
+.customer-cell {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.mini-avatar {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    background: var(--primary-soft);
+    color: var(--primary);
+    font-size: 12px;
+    font-weight: 700;
+    display: grid;
+    place-items: center;
+    flex-shrink: 0;
+}
+
+.vip-tag {
+    display: inline-block;
+    margin-left: 6px;
+    padding: 2px 7px;
+    border-radius: 5px;
+    background: rgba(242, 193, 78, .14);
+    border: 1px solid rgba(242, 193, 78, .4);
+    color: #F2C14E;
+    font-size: 10.5px;
+    font-weight: 700;
+    vertical-align: middle;
+}
+
+.action-btn.wa:hover,
+.btn-secondary.wa:hover {
+    color: #25D366;
+    border-color: #25D366;
+}
+
+.fav-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 13.5px;
+}
+
+.fav-row:last-child {
+    border-bottom: none;
+}
+
+.fav-row small {
+    margin-left: auto;
+    color: var(--muted);
+}
+
+.fav-row .rank {
+    width: 24px;
+    height: 24px;
+    border-radius: 7px;
+    display: grid;
+    place-items: center;
+    background: var(--primary-soft);
+    color: var(--primary);
+    font-size: 12px;
+    font-weight: 700;
+}
+
+/* =========================================================
+   MESAS & SALÃO
+   ========================================================= */
+
+.salon-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    flex-wrap: wrap;
+}
+
+.tabs button.tab {
+    font-family: inherit;
+    cursor: pointer;
+}
+
+.add-tables {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    color: var(--muted);
+    font-size: 12.5px;
+}
+
+.add-tables .input {
+    width: 72px;
+    height: 36px;
+    padding: 0 8px;
+    text-align: center;
+}
+
+.add-tables .input.area {
+    width: 130px;
+    text-align: left;
+}
+
+.table-map {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+    gap: 16px;
+}
+
+.table-card {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 16px;
+    border-radius: 14px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    transition: .15s;
+}
+
+.table-card.free {
+    border-color: rgba(52, 199, 123, .35);
+}
+
+.table-card.busy {
+    border-color: rgba(241, 90, 36, .55);
+    background: linear-gradient(160deg, rgba(241, 90, 36, .12), var(--surface) 60%);
+    box-shadow: 0 0 18px rgba(241, 90, 36, .08);
+}
+
+.table-card.ready {
+    border-color: #F2C14E;
+    animation: ready-pulse 2s infinite;
+}
+
+@keyframes ready-pulse {
+    50% { box-shadow: 0 0 0 4px rgba(242, 193, 78, .18); }
+}
+
+.table-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+}
+
+.table-number small {
+    display: block;
+    color: var(--muted);
+    font-size: 11px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+.table-number strong {
+    font-size: 30px;
+    line-height: 1.1;
+}
+
+.table-state {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 11.5px;
+    font-weight: 700;
+}
+
+.table-state .dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+}
+
+.free .table-state {
+    background: var(--success-soft);
+    color: var(--success);
+}
+
+.free .table-state .dot {
+    background: var(--success);
+}
+
+.busy .table-state {
+    background: var(--primary-soft);
+    color: var(--primary);
+}
+
+.busy .table-state .dot {
+    background: var(--primary);
+    box-shadow: 0 0 8px var(--primary);
+}
+
+.table-seats {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    flex-wrap: wrap;
+}
+
+.table-seats i {
+    width: 9px;
+    height: 9px;
+    border-radius: 3px;
+    background: var(--border);
+}
+
+.busy .table-seats i {
+    background: rgba(241, 90, 36, .55);
+}
+
+.table-seats span {
+    margin-left: 6px;
+    color: var(--muted);
+    font-size: 11.5px;
+}
+
+.table-info {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    font-size: 12.5px;
+    color: var(--text-soft);
+}
+
+.table-info > div {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.table-info .icon {
+    color: var(--muted);
+}
+
+.ready-tag {
+    padding: 4px 8px;
+    border-radius: 6px;
+    background: rgba(242, 193, 78, .14);
+    color: #F2C14E;
+    font-weight: 700;
+    font-size: 11.5px;
+}
+
+.table-total {
+    font-size: 20px;
+    font-weight: 700;
+}
+
+.table-free-msg {
+    color: var(--muted);
+    font-size: 12.5px;
+    flex: 1;
+}
+
+.table-actions {
+    margin-top: auto;
+    display: flex;
+    gap: 8px;
+    align-items: center;
+}
+
+.table-actions form {
+    flex: 1;
+}
+
+.table-actions form .btn-primary {
+    width: 100%;
+    justify-content: center;
+}
+
+.table-menu {
+    position: relative;
+}
+
+.table-menu summary {
+    list-style: none;
+}
+
+.table-menu summary::-webkit-details-marker {
+    display: none;
+}
+
+.table-menu-box {
+    position: absolute;
+    right: 0;
+    bottom: 40px;
+    z-index: 10;
+    width: 190px;
+    padding: 12px;
+    border-radius: 10px;
+    background: var(--surface-light);
+    border: 1px solid var(--border);
+    box-shadow: 0 15px 40px rgba(0, 0, 0, .45);
+}
+
+.table-menu-box .input {
+    height: 36px;
+}

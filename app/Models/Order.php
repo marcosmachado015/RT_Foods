@@ -9,8 +9,8 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 #[Fillable([
-    'user_id', 'customer_name', 'customer_phone', 'type', 'address', 'table_number',
-    'status', 'status_changed_at', 'payment_method', 'change_for',
+    'user_id', 'customer_id', 'customer_name', 'customer_phone', 'type', 'address', 'table_number',
+    'status', 'status_changed_at', 'ready_at', 'payment_method', 'change_for',
     'subtotal', 'delivery_fee', 'discount', 'total', 'notes',
 ])]
 class Order extends Model
@@ -41,6 +41,7 @@ class Order extends Model
     {
         return [
             'status_changed_at' => 'datetime',
+            'ready_at'          => 'datetime',
             'change_for'        => 'decimal:2',
             'subtotal'          => 'decimal:2',
             'delivery_fee'      => 'decimal:2',
@@ -52,6 +53,11 @@ class Order extends Model
     public function items(): HasMany
     {
         return $this->hasMany(OrderItem::class);
+    }
+
+    public function customer(): BelongsTo
+    {
+        return $this->belongsTo(Customer::class);
     }
 
     public function user(): BelongsTo

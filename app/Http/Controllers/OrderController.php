@@ -3,8 +3,10 @@
 namespace App\Http\Controllers;
 
 use App\Http\Controllers\Concerns\ValidatesInPortuguese;
+use App\Models\Customer;
 use App\Models\Order;
 use App\Models\Product;
+use App\Models\SalonTable;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -74,7 +76,7 @@ class OrderController extends Controller
     |--------------------------------------------------------------------------
     */
 
-    public function create()
+    public function create(Request $request)
     {
         $products = Product::where('active', true)
             ->orderBy('name')
@@ -87,24 +89,37 @@ class OrderController extends Controller
                 'ingredients' => $p->ingredients ?? [],
             ]);
 
-        // Clientes de pedidos anteriores, para completar nome / telefone / endereço automaticamente
-        $customers = Order::query()
-            ->select(['customer_name', 'customer_phone', 'address'])
-            ->latest('id')
-            ->limit(500)
-            ->get()
-            ->unique(fn ($o) => mb_strtolower($o->customer_name))
-            ->take(200)
-            ->map(fn ($o) => [
-                'name'    => $o->customer_name,
-                'phone'   => $o->customer_phone,
-                'address' => $o->address,
-            ])
+        // Clientes cadastrados, para completar nome / telefone / endereço automaticamente
+        $customers = Customer::query()
+            ->latest('updated_at')
+            ->limit(400)
+            ->get(['name', 'phone', 'address'])
+            ->map(fn ($c) => ['name' => $c->name, 'phone' => $c->phone, 'address' => $c->address])
             ->values();
+
+        // Pré-preenchimento vindo da ficha do cliente (?cliente=ID) ou do mapa de mesas (?mesa=N)
+        $prefill = [];
+
+        if ($request->filled('cliente') && $customer = Customer::find($request->query('cliente'))) {
+            $prefill = [
+                'name'    => $customer->name,
+                'phone'   => $customer->phone,
+                'address' => $customer->address,
+                'type'    => $customer->address ? 'delivery' : null,
+            ];
+        }
+
+        if ($request->filled('mesa')) {
+            $prefill['type'] = 'salao';
+            $prefill['table'] = (string) (int) $request->query('mesa');
+            $prefill['name'] ??= 'Mesa ' . $prefill['table'];
+        }
 
         return view('pedidos.create', [
             'products'    => $products,
             'customers'   => $customers,
+            'prefill'     => $prefill,
+            'tables'      => SalonTable::orderBy('number')->pluck('number'),
             'borders'     => config('rtfood.bordas', []),
             'deliveryFee' => (float) config('rtfood.taxa_entrega', 0),
             'types'       => Order::TYPES,
@@ -206,13 +221,21 @@ class OrderController extends Controller
         $discount    = (float) ($data['discount'] ?? 0);
 
         $order = DB::transaction(function () use ($data, $items, $subtotal, $deliveryFee, $discount, $request) {
+            // Cadastra o cliente automaticamente (ou reaproveita o cadastro existente)
+            $customer = Customer::findOrCreateFromOrder(
+                $data['customer_name'],
+                $data['customer_phone'] ?? null,
+                $data['type'] === 'delivery' ? $data['address'] : null,
+            );
+
             $order = Order::create([
                 'user_id'           => $request->user()->id,
+                'customer_id'       => $customer->id,
                 'customer_name'     => trim($data['customer_name']),
                 'customer_phone'    => $data['customer_phone'] ?? null,
                 'type'              => $data['type'],
                 'address'           => $data['type'] === 'delivery' ? $data['address'] : null,
-                'table_number'      => $data['type'] === 'salao' ? ($data['table_number'] ?? null) : null,
+                'table_number'      => $data['type'] === 'salao' ? $this->normalizeTable($data['table_number'] ?? null) : null,
                 'status'            => 'recebido',
                 'status_changed_at' => now(),
                 'payment_method'    => $data['payment_method'],
@@ -250,7 +273,12 @@ class OrderController extends Controller
             return back()->with('error', "O pedido #{$pedido->id} já está finalizado.");
         }
 
-        $pedido->update(['status' => $next, 'status_changed_at' => now()]);
+        $pedido->update([
+            'status'            => $next,
+            'status_changed_at' => now(),
+            // Saiu da cozinha: registra para o tempo médio de preparo
+            'ready_at'          => in_array($next, ['entrega', 'retirada'], true) ? now() : $pedido->ready_at,
+        ]);
 
         return back()->with('success', "Pedido #{$pedido->id}: " . Order::STATUS[$next] . '.');
     }
@@ -264,5 +292,19 @@ class OrderController extends Controller
         $pedido->update(['status' => 'cancelado', 'status_changed_at' => now()]);
 
         return back()->with('success', "Pedido #{$pedido->id} cancelado.");
+    }
+
+    /**
+     * "05" e "5" viram a mesma mesa.
+     */
+    private function normalizeTable(?string $table): ?string
+    {
+        $table = trim((string) $table);
+
+        if ($table === '') {
+            return null;
+        }
+
+        return ctype_digit($table) ? (string) (int) $table : $table;
     }
 }
