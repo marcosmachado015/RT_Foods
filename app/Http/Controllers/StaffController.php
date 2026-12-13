@@ -78,7 +78,7 @@ class StaffController extends Controller
     {
         // Mês selecionado (?mes=2026-12). Padrão: mês atual.
         try {
-            $month = Carbon::createFromFormat('Y-m', (string) $request->query('mes', now()->format('Y-m')))->startOfMonth();
+            $month = Carbon::createFromFormat('!Y-m', (string) $request->query('mes', now()->format('Y-m')))->startOfMonth();
         } catch (\Throwable) {
             $month = now()->startOfMonth();
         }

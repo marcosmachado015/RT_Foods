@@ -34,7 +34,7 @@
         @csrf
         <input type="hidden" name="items" id="itemsInput" value="{{ old('items', '[]') }}">
 
-        <div class="pos">
+        <div class="pdv">
 
             <!-- ======================= COLUNA ESQUERDA ======================= -->
             <div class="stack">

@@ -2063,7 +2063,7 @@ kbd {
     font-weight: 600;
 }
 
-.pos {
+.pdv {
     display: grid;
     grid-template-columns: minmax(0, 1fr) 380px;
     gap: 18px;
@@ -2769,7 +2769,7 @@ kbd {
 }
 
 @media (max-width: 1280px) {
-    .pos {
+    .pdv {
         grid-template-columns: minmax(0, 1fr) 340px;
     }
 
@@ -2803,7 +2803,7 @@ kbd {
 }
 
 @media (max-width: 1100px) {
-    .pos {
+    .pdv {
         grid-template-columns: minmax(0, 1fr);
     }
 
@@ -2912,4 +2912,351 @@ kbd {
 
 .order-advance button:hover {
     background: var(--primary);
+}
+
+/* =========================================================
+   ESTOQUE
+   ========================================================= */
+
+.status-cancelado-red {
+    background: rgba(255, 90, 90, .12);
+    color: #FF7B7B;
+    border: 1px solid rgba(255, 90, 90, .35);
+}
+
+a.mini-stat:hover {
+    border-color: rgba(241, 90, 36, .5);
+}
+
+.input-suffix {
+    position: relative;
+}
+
+.input-suffix .input {
+    padding-right: 38px;
+}
+
+.input-suffix span {
+    position: absolute;
+    right: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--muted);
+    font-size: 12.5px;
+    font-weight: 600;
+}
+
+.total-preview strong {
+    display: flex;
+    align-items: center;
+    height: 42px;
+    font-size: 18px;
+    color: var(--primary);
+}
+
+.stock-actions {
+    display: flex;
+    align-items: flex-end;
+    justify-content: flex-end;
+    gap: 10px;
+}
+
+.stock-actions .btn-primary,
+.stock-actions .btn-secondary {
+    height: 42px;
+}
+
+.editing-card {
+    border-color: rgba(241, 90, 36, .55);
+    box-shadow: 0 0 0 3px rgba(241, 90, 36, .08);
+}
+
+.table tr.row-editing td {
+    background: var(--primary-soft);
+}
+
+@media (max-width: 1280px) {
+    .stock-form .col-4 { grid-column: span 6; }
+    .stock-form .col-2 { grid-column: span 3; }
+    .stock-form .col-3 { grid-column: span 6; }
+    .stock-form .col-6 { grid-column: span 12; }
+}
+
+/* =========================================================
+   FINANCEIRO E RELATÓRIOS
+   ========================================================= */
+
+.period-bar {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 18px;
+    flex-wrap: wrap;
+}
+
+.period-seg {
+    width: 170px;
+}
+
+.period-seg a {
+    flex: 1;
+    display: grid;
+    place-items: center;
+    border-radius: 7px;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--muted);
+}
+
+.period-seg a.on {
+    background: var(--primary);
+    color: #fff;
+}
+
+.period-pick {
+    margin-left: auto;
+}
+
+.period-pick .input {
+    width: auto;
+    color-scheme: dark;
+}
+
+.balance-card {
+    border-color: rgba(52, 199, 123, .45);
+    background: linear-gradient(135deg, rgba(52, 199, 123, .12), var(--surface) 70%);
+}
+
+.balance-card .icon-box {
+    background: var(--success-soft);
+    color: var(--success);
+}
+
+.balance-card strong {
+    color: var(--success);
+}
+
+.balance-card.neg {
+    border-color: rgba(255, 90, 90, .45);
+    background: linear-gradient(135deg, rgba(255, 90, 90, .12), var(--surface) 70%);
+}
+
+.balance-card.neg .icon-box {
+    background: rgba(255, 90, 90, .12);
+    color: #FF7B7B;
+}
+
+.balance-card.neg strong {
+    color: #FF7B7B;
+}
+
+.fin-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 18px;
+}
+
+.hbar {
+    margin-bottom: 14px;
+}
+
+.hbar:last-child {
+    margin-bottom: 0;
+}
+
+.hbar-head {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 6px;
+    font-size: 13px;
+    color: var(--text-soft);
+}
+
+.hbar-head small {
+    margin-left: 6px;
+    color: var(--muted);
+    font-weight: 600;
+}
+
+.hbar .bar {
+    height: 8px;
+}
+
+.empty-mini {
+    color: var(--muted);
+    font-size: 13px;
+    padding: 10px 0;
+}
+
+.quick-entry {
+    position: sticky;
+    top: 96px;
+}
+
+.type-seg label {
+    font-size: 13px;
+}
+
+#t_out:checked + label {
+    background: #E5484D;
+}
+
+#t_in:checked + label {
+    background: var(--success);
+}
+
+.auto-hint {
+    display: flex;
+    gap: 8px;
+    margin-top: 14px;
+    padding: 10px 12px;
+    border-radius: 9px;
+    background: var(--success-soft);
+    color: var(--text-soft);
+    font-size: 12px;
+    line-height: 1.5;
+}
+
+.auto-hint .icon {
+    color: var(--success);
+    margin-top: 2px;
+}
+
+.source-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3px 9px;
+    border-radius: 6px;
+    font-size: 11.5px;
+    font-weight: 600;
+    background: var(--surface-light);
+    border: 1px solid var(--border);
+    color: var(--muted);
+}
+
+.source-tag.vendas  { color: var(--success); border-color: rgba(52, 199, 123, .3); }
+.source-tag.equipe  { color: var(--info); border-color: rgba(41, 182, 216, .3); }
+.source-tag.estoque { color: var(--warning); border-color: rgba(245, 166, 35, .3); }
+
+.amount-in  { color: var(--success) !important; }
+.amount-out { color: #FF7B7B !important; }
+
+/* Relatórios */
+
+.report-table td.neg { color: #FF7B7B; font-weight: 700; }
+.report-table td.pos { color: var(--success); font-weight: 700; }
+.report-table tr.future td { opacity: .35; }
+.report-table tfoot td {
+    border-top: 2px solid var(--border);
+    border-bottom: none;
+    font-weight: 700;
+    color: var(--text);
+}
+
+.top-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.top-list li {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.top-list .rank {
+    width: 26px;
+    height: 26px;
+    border-radius: 8px;
+    display: grid;
+    place-items: center;
+    background: var(--surface-light);
+    border: 1px solid var(--border);
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--muted);
+    flex-shrink: 0;
+}
+
+.top-list li:nth-child(-n+3) .rank {
+    background: var(--primary-soft);
+    border-color: rgba(241, 90, 36, .4);
+    color: var(--primary);
+}
+
+.top-list .info {
+    flex: 1;
+    min-width: 0;
+}
+
+.top-list .info div {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 13px;
+    margin-bottom: 5px;
+}
+
+.top-list .info small {
+    color: var(--muted);
+}
+
+.insights {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.insights li {
+    display: flex;
+    gap: 10px;
+    padding: 12px 14px;
+    border-radius: 10px;
+    background: var(--surface-light);
+    border: 1px solid var(--border);
+    font-size: 13px;
+    line-height: 1.5;
+    color: var(--text-soft);
+}
+
+.insights li .icon {
+    color: var(--primary);
+    margin-top: 2px;
+}
+
+@media (max-width: 1280px) {
+    .fin-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 1100px) {
+    .quick-entry {
+        position: static;
+    }
+
+    .period-pick {
+        margin-left: 0;
+    }
+}
+
+.fin-grid.three {
+    grid-template-columns: repeat(3, 1fr);
+}
+
+@media (max-width: 1280px) {
+    .fin-grid.three {
+        grid-template-columns: 1fr 1fr;
+    }
+}
+
+@media (max-width: 860px) {
+    .fin-grid.three {
+        grid-template-columns: 1fr;
+    }
 }

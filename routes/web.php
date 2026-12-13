@@ -3,12 +3,15 @@
 use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\FinanceController;
 use App\Http\Controllers\OrderController;
 use App\Http\Controllers\OrderMonitorController;
 use App\Http\Controllers\ProductController;
+use App\Http\Controllers\ReportController;
 use App\Http\Controllers\StaffController;
 use App\Http\Controllers\StaffPaymentController;
 use App\Http\Controllers\StaffWorkDayController;
+use App\Http\Controllers\StockController;
 use App\Http\Controllers\SupplierController;
 
 /*
@@ -71,6 +74,24 @@ Route::middleware('auth')->group(function () {
         ->parameters(['cardapio' => 'item'])
         ->except('show');
 
+    // Estoque
+    Route::resource('estoque', StockController::class)
+        ->parameters(['estoque' => 'produto'])
+        ->only(['index', 'store', 'update', 'destroy']);
+
+    // Financeiro e relatórios
+    Route::get('/financeiro', [FinanceController::class, 'index'])
+        ->name('financeiro.index');
+
+    Route::post('/financeiro', [FinanceController::class, 'store'])
+        ->name('financeiro.store');
+
+    Route::delete('/financeiro/{lancamento}', [FinanceController::class, 'destroy'])
+        ->name('financeiro.destroy');
+
+    Route::get('/relatorios', [ReportController::class, 'index'])
+        ->name('relatorios.index');
+
     // Fornecedores
     Route::resource('fornecedores', SupplierController::class)
         ->parameters(['fornecedores' => 'fornecedor'])
@@ -100,9 +121,6 @@ Route::middleware('auth')->group(function () {
     $modulos = [
         ['/mesas',         'mesas.index',         'Mesas & Salão', 'Ocupação das mesas e comandas',       'armchair'],
         ['/clientes',      'clientes.index',      'Clientes',      'Cadastro e histórico de clientes',    'users'],
-        ['/estoque',       'estoque.index',       'Estoque',       'Insumos e movimentações',             'archive'],
-        ['/financeiro',    'financeiro.index',    'Financeiro',    'Caixa, entradas e saídas',            'circle-dollar-sign'],
-        ['/relatorios',    'relatorios.index',    'Relatórios',    'Vendas e desempenho por período',     'chart-column'],
         ['/configuracoes', 'configuracoes.index', 'Configurações', 'Usuários, loja e preferências',       'settings'],
     ];
 
