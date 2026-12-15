@@ -95,8 +95,8 @@
                             <th>Nome</th>
                             <th>Tipo</th>
                             <th>Função</th>
-                            <th class="right">Diária</th>
-                            <th class="right">Dias a pagar</th>
+                            <th class="right">Pagamento</th>
+                            <th class="right">A pagar</th>
                             <th class="right">Valor a pagar</th>
                             <th class="right">Ações</th>
                         </tr>
@@ -113,13 +113,28 @@
                                 </td>
                                 <td>
                                     <span class="badge-type {{ $member->type }}">{{ $member->type_label }}</span>
+                                    @if ($member->is_courier)
+                                        <span class="badge-courier" title="Faz entregas"><x-icon name="bike" :size="13" /> Motoboy</span>
+                                    @endif
                                 </td>
                                 <td>{{ $member->role }}</td>
-                                <td class="right">{{ $brl($member->daily_rate) }}</td>
-                                <td class="right">{{ $member->pending_days }}</td>
+                                @php
+                                    $perDelivery = $member->pay_type === 'entrega';
+                                    $toPay = $perDelivery ? $member->pending_delivery_amount : $member->pending_amount;
+                                @endphp
                                 <td class="right">
-                                    @if ($member->pending_amount > 0)
-                                        <span class="money-pending">{{ $brl($member->pending_amount) }}</span>
+                                    @if ($perDelivery)
+                                        Por entrega
+                                    @else
+                                        {{ $brl($member->daily_rate) }} <span class="muted">por dia</span>
+                                    @endif
+                                </td>
+                                <td class="right">
+                                    {{ $perDelivery ? $member->pending_deliveries . ' entrega(s)' : $member->pending_days . ' dia(s)' }}
+                                </td>
+                                <td class="right">
+                                    @if ($toPay > 0)
+                                        <span class="money-pending">{{ $brl($toPay) }}</span>
                                     @else
                                         <span style="color: var(--muted)">—</span>
                                     @endif

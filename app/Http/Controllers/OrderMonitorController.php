@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Order;
+use App\Models\StaffMember;
 
 class OrderMonitorController extends Controller
 {
@@ -10,7 +11,7 @@ class OrderMonitorController extends Controller
     {
         // Pedidos em andamento (de hoje e de ontem, para pegar quem virou a meia-noite)
         $orders = Order::query()
-            ->with('items')
+            ->with(['items', 'courier'])
             ->open()
             ->where('created_at', '>=', today()->subDay())
             ->orderBy('id')
@@ -51,6 +52,9 @@ class OrderMonitorController extends Controller
             $column['orders'] = $orders->where('status', $column['status'])->values();
         }
 
-        return view('pedidos.monitor', compact('columns'));
+        return view('pedidos.monitor', [
+            'columns'  => $columns,
+            'couriers' => StaffMember::availableCouriers(),
+        ]);
     }
 }

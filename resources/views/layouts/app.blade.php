@@ -46,6 +46,7 @@
         ['clientes.index',     'Clientes',           'users',              'clientes.*'],
         ['fornecedores.index', 'Fornecedores',       'handshake',          'fornecedores.*'],
         ['equipe.index',       'Equipe',             'id-card',            'equipe.*'],
+        ['entregas.index',     'Entregas',           'bike',               'entregas.*'],
         ['estoque.index',      'Estoque',            'archive',            'estoque.*'],
         ['financeiro.index',   'Financeiro',         'circle-dollar-sign', 'financeiro.*'],
         ['relatorios.index',   'Relatórios',         'chart-column',       'relatorios.*'],

@@ -33,6 +33,9 @@
                 <h2>
                     {{ $member->name }}
                     <span class="badge-type {{ $member->type }}">{{ $member->type_label }}</span>
+                                    @if ($member->is_courier)
+                                        <span class="badge-courier" title="Faz entregas"><x-icon name="bike" :size="13" /> Motoboy</span>
+                                    @endif
                     @unless ($member->active)
                         <span class="badge-off">Inativo</span>
                     @endunless
@@ -40,7 +43,11 @@
 
                 <div class="profile-meta">
                     <span><x-icon name="id-card" :size="14" /> {{ $member->role }}</span>
-                    <span><x-icon name="coins" :size="14" /> Diária {{ $brl($member->daily_rate) }}</span>
+                    @if ($member->isPaidPerDelivery())
+                        <span><x-icon name="bike" :size="14" /> Recebe por entrega (taxa do pedido)</span>
+                    @else
+                        <span><x-icon name="coins" :size="14" /> Diária {{ $brl($member->daily_rate) }}</span>
+                    @endif
                     @if ($member->phone)
                         <span><x-icon name="phone" :size="14" /> {{ $member->phone }}</span>
                     @endif
@@ -69,6 +76,39 @@
         <!-- ================= COLUNA ESQUERDA: DIAS ================= -->
 
         <div class="stack">
+
+            @if ($member->isPaidPerDelivery())
+                <!-- Motoboy por entrega: entregas pendentes -->
+                <div class="card">
+                    <div class="card-head">
+                        <h2 class="card-title">Entregas a pagar</h2>
+                        <a href="{{ route('entregas.index', ['motoboy' => $member->id]) }}" class="btn-secondary btn-sm">
+                            <x-icon name="bike" :size="15" /> Ver em Entregas
+                        </a>
+                    </div>
+
+                    @if ($pendingDeliveries->isEmpty())
+                        <div class="empty-mini">Nenhuma entrega pendente. Tudo pago!</div>
+                    @else
+                        <div class="table-wrap">
+                            <table class="table">
+                                <thead>
+                                    <tr><th>Data</th><th>Pedido</th><th class="right">Taxa de entrega</th></tr>
+                                </thead>
+                                <tbody>
+                                    @foreach ($pendingDeliveries as $delivery)
+                                        <tr>
+                                            <td>{{ $delivery->created_at->format('d/m H:i') }}</td>
+                                            <td class="order-id">#{{ $delivery->id }}</td>
+                                            <td class="right">{{ $brl($delivery->delivery_fee) }}</td>
+                                        </tr>
+                                    @endforeach
+                                </tbody>
+                            </table>
+                        </div>
+                    @endif
+                </div>
+            @else
 
             <!-- Lançar dias -->
             <div class="card">
@@ -207,12 +247,39 @@
                 @endif
             </div>
 
+            @endif
         </div>
 
         <!-- ================= COLUNA DIREITA: PAGAMENTO ================= -->
 
         <div class="stack">
 
+            @if ($member->isPaidPerDelivery())
+                @php
+                    $deliveryTotal = $pendingDeliveries->sum('delivery_fee');
+                    $firstDay = $pendingDeliveries->first()?->created_at;
+                @endphp
+                <div class="card pay-box">
+                    <div class="form-section-title" style="margin-bottom: 6px;">
+                        <x-icon name="wallet" :size="18" />
+                        Valor a pagar
+                    </div>
+                    <div class="pay-total">{{ $brl($deliveryTotal) }}</div>
+                    <div class="pay-sub">
+                        @if ($pendingDeliveries->isEmpty())
+                            Nenhuma entrega pendente.
+                        @else
+                            {{ $pendingDeliveries->count() }} entrega(s) pendente(s) desde {{ $firstDay->format('d/m') }}
+                        @endif
+                    </div>
+                    @if ($pendingDeliveries->isNotEmpty())
+                        <a href="{{ route('entregas.index', ['motoboy' => $member->id, 'de' => $firstDay->toDateString(), 'ate' => now()->toDateString()]) }}"
+                           class="btn-primary btn-success" style="width: 100%; justify-content: center;">
+                            <x-icon name="check" :size="17" /> Pagar entregas
+                        </a>
+                    @endif
+                </div>
+            @else
             <div class="card pay-box">
                 <div class="form-section-title" style="margin-bottom: 6px;">
                     <x-icon name="wallet" :size="18" />
@@ -278,6 +345,7 @@
                     </form>
                 @endif
             </div>
+            @endif
 
             <div class="card">
                 <h2 class="card-title">Pagamentos realizados</h2>
@@ -296,7 +364,7 @@
                                     <strong>{{ $brl($payment->amount) }} • {{ $payment->method_label }}</strong>
                                     <small>
                                         Pago em {{ $payment->paid_at->format('d/m/Y') }} •
-                                        {{ $payment->days_count }} dia(s):
+                                        {{ $payment->quantity_label }}:
                                         {{ $payment->period_start->format('d/m') }} a {{ $payment->period_end->format('d/m') }}
                                         @if ($payment->user)
                                             • por {{ $payment->user->name }}

@@ -64,13 +64,13 @@
                                 <span class="order-meta">{{ $order->type_label }}</span>
                             </div>
 
-                            @if ($order->next_action_label)
-                                <form method="POST" action="{{ route('pedidos.avancar', $order) }}" class="order-advance">
-                                    @csrf
-                                    @method('PATCH')
-                                    <button type="submit">{{ $order->next_action_label }} →</button>
-                                </form>
+                            @if ($order->courier)
+                                <div class="order-courier">
+                                    <x-icon name="bike" :size="14" /> {{ $order->courier->name }}
+                                </div>
                             @endif
+
+                            @include('pedidos.partials.advance', ['order' => $order, 'couriers' => $couriers, 'inline' => false])
 
                         </article>
 

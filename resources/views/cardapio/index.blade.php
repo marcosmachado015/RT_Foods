@@ -57,7 +57,7 @@
                     <a href="{{ route('cardapio.index', array_filter(['categoria' => $key, 'busca' => $filters['search']])) }}"
                        class="tab {{ $filters['category'] === $key ? 'active' : '' }}">
                         <x-icon :name="$icons[$key]" :size="15" />
-                        {{ $label === 'Outro' ? 'Outros' : $label . 's' }}
+                        {{ \App\Models\Product::CATEGORY_PLURALS[$key] ?? $label }}
                         <span>{{ $counts[$key] ?? 0 }}</span>
                     </a>
                 @endforeach

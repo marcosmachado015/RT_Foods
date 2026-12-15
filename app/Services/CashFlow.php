@@ -276,7 +276,7 @@ class CashFlow
                 'date'   => $payment->paid_at,
                 'type'   => 'out',
                 'label'  => 'Pagamento • ' . ($payment->staffMember?->name ?? 'Colaborador'),
-                'detail' => $payment->days_count . ' dia(s) • ' . $payment->method_label,
+                'detail' => $payment->quantity_label . ' • ' . $payment->method_label,
                 'amount' => (float) $payment->amount,
                 'source' => 'equipe',
                 'id'     => $payment->staff_member_id,

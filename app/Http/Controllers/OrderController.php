@@ -7,6 +7,7 @@ use App\Models\Customer;
 use App\Models\Order;
 use App\Models\Product;
 use App\Models\SalonTable;
+use App\Models\StaffMember;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -34,7 +35,7 @@ class OrderController extends Controller
         $status = $request->query('status');
 
         $orders = Order::query()
-            ->with('items')
+            ->with(['items', 'courier'])
             ->whereDate('created_at', $date)
             ->when($status === 'abertos', fn ($q) => $q->open())
             ->when($status && $status !== 'abertos', fn ($q) => $q->where('status', $status))
@@ -60,6 +61,7 @@ class OrderController extends Controller
         return view('pedidos.index', [
             'orders'   => $orders,
             'statuses' => Order::STATUS,
+            'couriers' => StaffMember::availableCouriers(),
             'filters'  => ['date' => $date, 'search' => $search, 'status' => $status],
             'summary'  => [
                 'count'   => $count,
@@ -265,7 +267,7 @@ class OrderController extends Controller
     |--------------------------------------------------------------------------
     */
 
-    public function advance(Order $pedido)
+    public function advance(Request $request, Order $pedido)
     {
         $next = $pedido->nextStatus();
 
@@ -273,14 +275,33 @@ class OrderController extends Controller
             return back()->with('error', "O pedido #{$pedido->id} já está finalizado.");
         }
 
-        $pedido->update([
+        $changes = [
             'status'            => $next,
             'status_changed_at' => now(),
             // Saiu da cozinha: registra para o tempo médio de preparo
             'ready_at'          => in_array($next, ['entrega', 'retirada'], true) ? now() : $pedido->ready_at,
-        ]);
+        ];
 
-        return back()->with('success', "Pedido #{$pedido->id}: " . Order::STATUS[$next] . '.');
+        // Saiu para entrega: guarda o motoboy escolhido (só motoboys ativos)
+        $courier = null;
+        if ($next === 'entrega' && $request->filled('courier_id')) {
+            $courier = StaffMember::where('active', true)
+                ->where('is_courier', true)
+                ->find($request->input('courier_id'));
+
+            if (! $courier) {
+                return back()->with('error', 'Motoboy inválido ou inativo. Escolha outro na lista.');
+            }
+
+            $changes['courier_id'] = $courier->id;
+        }
+
+        $pedido->update($changes);
+
+        $message = "Pedido #{$pedido->id}: " . Order::STATUS[$next];
+        $message .= $courier ? " com {$courier->name}." : '.';
+
+        return back()->with('success', $message);
     }
 
     public function cancel(Order $pedido)

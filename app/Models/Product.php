@@ -12,12 +12,22 @@ class Product extends Model
         'pizza'     => 'Pizza',
         'sanduiche' => 'Sanduíche',
         'outro'     => 'Outro',
+        'adicional' => 'Adicional',
+    ];
+
+    // Nome no plural, usado nas abas
+    public const CATEGORY_PLURALS = [
+        'pizza'     => 'Pizzas',
+        'sanduiche' => 'Sanduíches',
+        'outro'     => 'Outros',
+        'adicional' => 'Adicionais',
     ];
 
     public const CATEGORY_ICONS = [
         'pizza'     => 'pizza',
         'sanduiche' => 'sandwich',
         'outro'     => 'utensils-crossed',
+        'adicional' => 'circle-plus',
     ];
 
     protected function casts(): array

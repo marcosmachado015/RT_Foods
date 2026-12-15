@@ -108,15 +108,35 @@
                 </div>
 
                 <div class="col-4">
+                    <label class="field-label">Forma de pagamento <span class="req">*</span></label>
+                    <div class="seg">
+                        @foreach ($payTypes as $key => $label)
+                            <input type="radio" name="pay_type" id="pay_{{ $key }}" value="{{ $key }}"
+                                   @checked(old('pay_type', $member->pay_type ?? 'diaria') === $key)>
+                            <label for="pay_{{ $key }}">{{ $label }}</label>
+                        @endforeach
+                    </div>
+                    @error('pay_type') <div class="field-error">{{ $message }}</div> @enderror
+                </div>
+
+                <div class="col-4" id="dailyRateField">
                     <label class="field-label" for="daily_rate">Valor da diária <span class="req">*</span></label>
                     <div class="input-prefix">
                         <span>R$</span>
                         <input type="number" id="daily_rate" name="daily_rate" step="0.01" min="0"
                                class="input @error('daily_rate') is-invalid @enderror"
-                               value="{{ old('daily_rate', $member->daily_rate) }}" required placeholder="0,00">
+                               value="{{ old('daily_rate', $member->daily_rate) }}" placeholder="0,00">
                     </div>
                     <div class="field-hint">Sugerido automaticamente ao lançar cada dia.</div>
                     @error('daily_rate') <div class="field-error">{{ $message }}</div> @enderror
+                </div>
+
+                <div class="col-4" id="perDeliveryInfo" hidden>
+                    <label class="field-label">Valor por entrega</label>
+                    <div class="per-delivery-info">
+                        <x-icon name="bike" :size="16" />
+                        <span>Recebe a <strong>taxa de entrega</strong> de cada pedido que levar.</span>
+                    </div>
                 </div>
 
                 <div class="col-4">
@@ -134,12 +154,19 @@
                     @error('pix_key') <div class="field-error">{{ $message }}</div> @enderror
                 </div>
 
-                <div class="col-4" style="display:flex; align-items:flex-end; padding-bottom: 10px;">
+                <div class="col-12" style="display:flex; flex-wrap:wrap; gap: 28px;">
                     <label class="switch">
                         <input type="hidden" name="active" value="0">
                         <input type="checkbox" name="active" value="1" @checked(old('active', $member->active))>
                         <span class="track"></span>
                         Colaborador ativo
+                    </label>
+                    <label class="switch" title="Aparece na lista de motoboys ao enviar um pedido para entrega">
+                        <input type="hidden" name="is_courier" value="0">
+                        <input type="checkbox" name="is_courier" value="1" id="isCourier"
+                               @checked(old('is_courier', $member->is_courier))>
+                        <span class="track"></span>
+                        Faz entregas (motoboy)
                     </label>
                 </div>
 
@@ -184,4 +211,26 @@
 
 @push('scripts')
     @include('partials.masks')
+    <script>
+        // Ao digitar a função "Motoboy" ou "Entregador", já marca "Faz entregas"
+        document.getElementById('role').addEventListener('change', function () {
+            if (/motoboy|entregador/i.test(this.value)) {
+                document.getElementById('isCourier').checked = true;
+            }
+        });
+
+        // Por entrega: esconde a diária e marca "Faz entregas"
+        (function () {
+            function updatePayType() {
+                const perDelivery = document.getElementById('pay_entrega').checked;
+                document.getElementById('dailyRateField').hidden = perDelivery;
+                document.getElementById('perDeliveryInfo').hidden = !perDelivery;
+                document.getElementById('daily_rate').required = !perDelivery;
+                if (perDelivery) document.getElementById('isCourier').checked = true;
+            }
+
+            document.querySelectorAll('input[name=pay_type]').forEach(r => r.addEventListener('change', updatePayType));
+            updatePayType();
+        })();
+    </script>
 @endpush

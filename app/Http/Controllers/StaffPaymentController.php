@@ -72,9 +72,10 @@ class StaffPaymentController extends Controller
 
         DB::transaction(function () use ($pagamento) {
             $pagamento->workDays()->update(['staff_payment_id' => null]);
+            $pagamento->deliveries()->update(['courier_payment_id' => null]);
             $pagamento->delete();
         });
 
-        return back()->with('success', 'Pagamento estornado. Os dias voltaram para "a pagar".');
+        return back()->with('success', 'Pagamento estornado. Os dias/entregas voltaram para "a pagar".');
     }
 }

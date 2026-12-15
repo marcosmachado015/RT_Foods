@@ -4,6 +4,7 @@ use Illuminate\Support\Facades\Route;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\CustomerController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\DeliveryController;
 use App\Http\Controllers\FinanceController;
 use App\Http\Controllers\OrderController;
 use App\Http\Controllers\OrderMonitorController;
@@ -104,6 +105,10 @@ Route::middleware('auth')->group(function () {
 
     Route::get('/relatorios', [ReportController::class, 'index'])
         ->name('relatorios.index');
+
+    // Entregas por motoboy (filtro do dia/período e pagamento por entrega)
+    Route::get('/entregas', [DeliveryController::class, 'index'])->name('entregas.index');
+    Route::post('/entregas/pagar', [DeliveryController::class, 'pay'])->name('entregas.pagar');
 
     // Fornecedores
     Route::resource('fornecedores', SupplierController::class)

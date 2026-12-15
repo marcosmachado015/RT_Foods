@@ -10,6 +10,7 @@
         'pizza'     => 'Ex.: Calabresa, Quatro Queijos, Portuguesa',
         'sanduiche' => 'Ex.: X-Bacon, Da Casa, X-Tudo',
         'outro'     => 'Ex.: Batata frita, Coca-Cola 2L, Petit gâteau',
+        'adicional' => 'Ex.: Maionese extra, Coca-Cola lata, Porção de bacon',
     ];
 
     $suggestions = [
@@ -52,7 +53,7 @@
                         Categoria do item <span class="req" style="color: var(--primary)">*</span>
                     </div>
 
-                    <div class="type-options three">
+                    <div class="type-options four">
                         @foreach ($categories as $key => $label)
                             <div class="type-option">
                                 <input type="radio" name="category" id="cat_{{ $key }}" value="{{ $key }}"

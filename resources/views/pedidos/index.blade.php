@@ -138,6 +138,9 @@
                                 </td>
                                 <td>
                                     {{ $order->type_label }}
+                                    @if ($order->courier)
+                                        <span class="muted"><x-icon name="bike" :size="12" /> {{ $order->courier->name }}</span>
+                                    @endif
                                     @if ($order->address)
                                         <span class="muted" title="{{ $order->address }}">{{ \Illuminate\Support\Str::limit($order->address, 28) }}</span>
                                     @endif
@@ -152,15 +155,7 @@
                                 <td><span class="status {{ $statusClass[$order->status] ?? '' }}">{{ $order->status_label }}</span></td>
                                 <td>
                                     <div class="row-actions">
-                                        @if ($order->next_action_label)
-                                            <form method="POST" action="{{ route('pedidos.avancar', $order) }}">
-                                                @csrf
-                                                @method('PATCH')
-                                                <button type="submit" class="btn-secondary btn-sm" title="Avançar status">
-                                                    {{ $order->next_action_label }} →
-                                                </button>
-                                            </form>
-                                        @endif
+                                        @include('pedidos.partials.advance', ['order' => $order, 'couriers' => $couriers, 'inline' => true])
                                         @if (! in_array($order->status, ['concluido', 'cancelado']))
                                             <form method="POST" action="{{ route('pedidos.cancelar', $order) }}"
                                                   data-confirm="Cancelar o pedido #{{ $order->id }} de {{ $order->customer_name }}?">

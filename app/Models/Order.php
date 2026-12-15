@@ -9,7 +9,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 #[Fillable([
-    'user_id', 'customer_id', 'customer_name', 'customer_phone', 'type', 'address', 'table_number',
+    'user_id', 'customer_id', 'courier_id', 'courier_payment_id', 'customer_name', 'customer_phone', 'type', 'address', 'table_number',
     'status', 'status_changed_at', 'ready_at', 'payment_method', 'change_for',
     'subtotal', 'delivery_fee', 'discount', 'total', 'notes',
 ])]
@@ -53,6 +53,14 @@ class Order extends Model
     public function items(): HasMany
     {
         return $this->hasMany(OrderItem::class);
+    }
+
+    /**
+     * Motoboy que levou o pedido (cadastro da Equipe).
+     */
+    public function courier(): BelongsTo
+    {
+        return $this->belongsTo(StaffMember::class, 'courier_id');
     }
 
     public function customer(): BelongsTo

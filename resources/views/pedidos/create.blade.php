@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
 @section('title', 'Novo Pedido')
-@section('subtitle', 'Registre o pedido em poucos cliques • F2 finaliza')
+@section('subtitle', 'Registre o pedido em poucos cliques • F2 finaliza • Alt+4 adicionais')
 
 @section('content')
 
@@ -108,6 +108,9 @@
                             </button>
                             <button type="button" class="cat-tab" data-cat="outro">
                                 <x-icon name="utensils-crossed" :size="20" /> Outros <kbd>Alt+3</kbd>
+                            </button>
+                            <button type="button" class="cat-tab" data-cat="adicional">
+                                <x-icon name="circle-plus" :size="20" /> Adicionais <kbd>Alt+4</kbd>
                             </button>
                         </div>
                     </div>
@@ -509,7 +512,9 @@
                         <small>${escapeHtml(p.ingredients.slice(0, 4).join(', '))}</small>
                         <span>${brl(p.price)}</span>
                     </button>`).join('')
-                : '<div class="empty-state" style="grid-column: 1/-1; padding: 24px;">Nenhum item nesta categoria. Cadastre no Cardápio.</div>';
+                : `<div class="empty-state" style="grid-column: 1/-1; padding: 24px;">${currentCat === 'adicional'
+                    ? 'Nenhum adicional cadastrado. No Cardápio, cadastre itens na categoria <strong>Adicional</strong> (bebidas, maionese extra, bacon...).'
+                    : 'Nenhum item nesta categoria. Cadastre no Cardápio.'}</div>`;
         }
 
         $('productSearch').addEventListener('input', renderTiles);
@@ -672,9 +677,9 @@
                 e.preventDefault();
                 $('orderForm').requestSubmit();
             }
-            if (e.altKey && ['1', '2', '3'].includes(e.key)) {
+            if (e.altKey && ['1', '2', '3', '4'].includes(e.key)) {
                 e.preventDefault();
-                showCategory({ 1: 'pizza', 2: 'sanduiche', 3: 'outro' }[e.key]);
+                showCategory({ 1: 'pizza', 2: 'sanduiche', 3: 'outro', 4: 'adicional' }[e.key]);
             }
             if (e.ctrlKey && e.key === 'Enter' && currentCat === 'pizza') {
                 e.preventDefault();
