@@ -3810,3 +3810,34 @@ a.mini-stat:hover {
         justify-content: center;
     }
 }
+
+/* =========================================================
+   IMPRESSÃO
+   ========================================================= */
+
+.print-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-top: 12px;
+}
+
+.print-row > span {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--text-soft);
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.print-seg {
+    width: 210px;
+    height: 36px;
+}
+
+#printHint {
+    text-align: right;
+    margin-top: 4px;
+}

@@ -72,6 +72,16 @@ Route::middleware('auth')->group(function () {
     Route::patch('/pedidos/{pedido}/cancelar', [OrderController::class, 'cancel'])
         ->name('pedidos.cancelar');
 
+    // Impressão do cupom (Bematech MP-4200 TH)
+    Route::get('/pedidos/{pedido}/cupom', [OrderController::class, 'receipt'])
+        ->name('pedidos.cupom');
+
+    Route::post('/pedidos/{pedido}/imprimir', [OrderController::class, 'reprint'])
+        ->name('pedidos.imprimir');
+
+    Route::post('/impressora/teste', [OrderController::class, 'printTest'])
+        ->name('impressora.teste');
+
     // Clientes
     Route::resource('clientes', CustomerController::class)
         ->parameters(['clientes' => 'cliente']);

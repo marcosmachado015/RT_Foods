@@ -280,6 +280,20 @@
                     <input type="text" name="notes" class="input" style="margin-top: 12px;" maxlength="500"
                            value="{{ old('notes') }}" placeholder="Observação geral do pedido (opcional)">
 
+                    @php $defaultCopies = (string) old('print_copies', config('rtfood.impressora.vias_padrao', 2)); @endphp
+                    <div class="print-row">
+                        <span><x-icon name="printer" :size="15" /> Imprimir</span>
+                        <div class="seg print-seg">
+                            <input type="radio" name="print_copies" id="pc0" value="0" @checked($defaultCopies === '0')>
+                            <label for="pc0">Não</label>
+                            <input type="radio" name="print_copies" id="pc1" value="1" @checked($defaultCopies === '1')>
+                            <label for="pc1">1 via</label>
+                            <input type="radio" name="print_copies" id="pc2" value="2" @checked($defaultCopies === '2')>
+                            <label for="pc2">2 vias</label>
+                        </div>
+                    </div>
+                    <div class="field-hint" id="printHint"></div>
+
                     <button type="submit" class="btn-primary finish-btn" id="finishBtn">
                         <x-icon name="check" :size="20" />
                         <span id="finishText">Finalizar pedido</span>
@@ -706,6 +720,35 @@
             el.classList.add('is-invalid');
             setTimeout(() => el.classList.remove('is-invalid'), 1500);
         }
+
+        // =============================================================
+        // IMPRESSÃO: lembra a última escolha de vias neste computador
+        // =============================================================
+        (function () {
+            const key = 'rtfood.print_copies';
+            try {
+                const saved = localStorage.getItem(key);
+                if (saved !== null && !@json(old('print_copies') !== null)) {
+                    const radio = document.getElementById('pc' + saved);
+                    if (radio) radio.checked = true;
+                }
+            } catch (e) {}
+
+            function hint() {
+                const copies = document.querySelector('input[name=print_copies]:checked')?.value;
+                const second = currentType() === 'delivery' ? 'motoboy' : 'cozinha';
+                document.getElementById('printHint').textContent =
+                    copies === '2' ? `Via da loja + via ${second === 'motoboy' ? 'do motoboy' : 'da cozinha'}.`
+                    : copies === '1' ? 'Só a via da loja.' : 'O cupom não será impresso.';
+            }
+
+            document.querySelectorAll('input[name=print_copies]').forEach(r => r.addEventListener('change', function () {
+                try { localStorage.setItem(key, r.value); } catch (e) {}
+                hint();
+            }));
+            document.querySelectorAll('input[name=type]').forEach(r => r.addEventListener('change', hint));
+            hint();
+        })();
 
         // Início
         updateType();

@@ -8,6 +8,7 @@ use App\Models\Order;
 use App\Models\Product;
 use App\Models\SalonTable;
 use App\Models\StaffMember;
+use App\Services\ReceiptPrinter;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
@@ -146,6 +147,7 @@ class OrderController extends Controller
             'delivery_fee'             => ['nullable', 'numeric', 'min:0', 'max:9999'],
             'discount'                 => ['nullable', 'numeric', 'min:0', 'max:99999'],
             'notes'                    => ['nullable', 'string', 'max:500'],
+            'print_copies'             => ['nullable', 'integer', 'in:0,1,2'],
 
             'cart'                     => ['required', 'array', 'min:1', 'max:60'],
             'cart.*.product_id'        => ['required', 'integer', Rule::exists('products', 'id')],
@@ -256,9 +258,13 @@ class OrderController extends Controller
 
         $total = 'R$ ' . number_format((float) $order->total, 2, ',', '.');
 
+        // Impressão do cupom (0, 1 ou 2 vias, escolhido na tela)
+        $copies = (int) ($data['print_copies'] ?? config('rtfood.impressora.vias_padrao', 2));
+
         return redirect()
             ->route('pedidos.create')
-            ->with('success', "Pedido #{$order->id} de {$order->customer_name} registrado • {$total}");
+            ->with('success', "Pedido #{$order->id} de {$order->customer_name} registrado • {$total}")
+            ->with($this->printOrFlash($order, $copies));
     }
 
     /*
@@ -298,10 +304,110 @@ class OrderController extends Controller
 
         $pedido->update($changes);
 
+        // Opcional: imprime a via do motoboy (já com o nome) quando o pedido sai para entrega
+        $print = [];
+        if ($next === 'entrega' && config('rtfood.impressora.imprimir_motoboy_na_saida')) {
+            $print = $this->printOrFlash($pedido->fresh(), 1, 'motoboy');
+        }
+
         $message = "Pedido #{$pedido->id}: " . Order::STATUS[$next];
         $message .= $courier ? " com {$courier->name}." : '.';
 
-        return back()->with('success', $message);
+        return back()->with('success', $message)->with($print);
+    }
+
+    /*
+    |--------------------------------------------------------------------------
+    | Impressão
+    |--------------------------------------------------------------------------
+    */
+
+    /**
+     * Página do cupom em 80 mm (impressão pelo navegador).
+     * ?vias=1|2  ou  ?via=loja|motoboy|cozinha   (&auto=1 abre a impressão sozinha)
+     */
+    public function receipt(Request $request, Order $pedido)
+    {
+        $printer = ReceiptPrinter::make();
+        $only = in_array($request->query('via'), ['loja', 'motoboy', 'cozinha'], true) ? $request->query('via') : null;
+        $copies = max(1, min(2, (int) $request->query('vias', 2)));
+
+        return view('pedidos.cupom', [
+            'order' => $pedido,
+            'vias'  => array_map(
+                fn ($via) => $printer->lines($pedido, $via),
+                $printer->vias($pedido, $copies, $only)
+            ),
+            'auto'  => $request->boolean('auto'),
+        ]);
+    }
+
+    /**
+     * Reimprimir (botão da impressora na lista de pedidos).
+     */
+    public function reprint(Request $request, Order $pedido)
+    {
+        $copies = max(1, min(2, (int) $request->input('vias', config('rtfood.impressora.vias_padrao', 2))));
+
+        return back()
+            ->with('success', "Pedido #{$pedido->id} enviado para impressão.")
+            ->with($this->printOrFlash($pedido, $copies));
+    }
+
+    /**
+     * Página de teste da impressora.
+     */
+    public function printTest()
+    {
+        $printer = ReceiptPrinter::make();
+
+        if (! $printer->isDirect()) {
+            return back()->with('error', 'A impressão está no modo "navegador": use o botão de impressora de um pedido para testar. '
+                . 'Para imprimir direto, configure PRINTER_CONNECTOR no .env (veja a documentação).');
+        }
+
+        try {
+            $printer->printTest();
+        } catch (\Throwable $e) {
+            return back()->with('error', 'Falha na impressora: ' . $e->getMessage());
+        }
+
+        return back()->with('success', 'Página de teste enviada para a impressora.');
+    }
+
+    /**
+     * Imprime direto na impressora ou, no modo navegador, devolve o link do cupom para a tela abrir.
+     * Retorna o que deve ir para a sessão (aviso de erro ou link de impressão).
+     */
+    private function printOrFlash(Order $order, int $copies, ?string $only = null): array
+    {
+        if ($copies <= 0 && ! $only) {
+            return [];
+        }
+
+        $printer = ReceiptPrinter::make();
+
+        if (! $printer->isDirect()) {
+            return ['print_url' => route('pedidos.cupom', array_filter([
+                'pedido' => $order->id,
+                'vias'   => $only ? null : $copies,
+                'via'    => $only,
+                'auto'   => 1,
+            ]))];
+        }
+
+        try {
+            $printer->printOrder($order, $copies, $only);
+
+            return [];
+        } catch (\Throwable $e) {
+            report($e);
+
+            return [
+                'error'     => 'Pedido salvo, mas a impressora não respondeu: ' . $e->getMessage(),
+                'print_url' => null,
+            ];
+        }
     }
 
     public function cancel(Order $pedido)

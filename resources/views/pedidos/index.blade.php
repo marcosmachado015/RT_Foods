@@ -56,6 +56,12 @@
         <div class="page-actions" style="margin-bottom: 14px;">
             <h2>Pedidos de {{ $filters['date']->format('d/m/Y') }}</h2>
             <div style="display:flex; gap:8px;">
+                <form method="POST" action="{{ route('impressora.teste') }}">
+                    @csrf
+                    <button type="submit" class="btn-secondary" title="Imprime uma página de teste">
+                        <x-icon name="printer" :size="16" /> Testar impressora
+                    </button>
+                </form>
                 <a href="{{ route('pedidos.monitor') }}" class="btn-secondary">
                     <x-icon name="monitor" :size="16" /> Monitor
                 </a>
@@ -156,6 +162,12 @@
                                 <td>
                                     <div class="row-actions">
                                         @include('pedidos.partials.advance', ['order' => $order, 'couriers' => $couriers, 'inline' => true])
+                                        <form method="POST" action="{{ route('pedidos.imprimir', $order) }}">
+                                            @csrf
+                                            <button type="submit" class="action-btn" title="Reimprimir cupom">
+                                                <x-icon name="printer" :size="15" />
+                                            </button>
+                                        </form>
                                         @if (! in_array($order->status, ['concluido', 'cancelado']))
                                             <form method="POST" action="{{ route('pedidos.cancelar', $order) }}"
                                                   data-confirm="Cancelar o pedido #{{ $order->id }} de {{ $order->customer_name }}?">

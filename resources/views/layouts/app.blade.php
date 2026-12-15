@@ -168,6 +168,11 @@
     </div>
 @endif
 
+@if (session('print_url'))
+    {{-- Impressão pelo navegador: o cupom carrega aqui e chama a impressão sozinho --}}
+    <iframe src="{{ session('print_url') }}" title="Cupom" style="position:fixed; width:0; height:0; border:0; visibility:hidden;"></iframe>
+@endif
+
 @if (session('error'))
     <div class="toast toast-error">
         <x-icon name="circle-alert" :size="18" />
